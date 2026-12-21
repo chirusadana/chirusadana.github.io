@@ -53,14 +53,27 @@
     // Gallery filter
     var figs = Array.prototype.slice.call(document.querySelectorAll('#galleryGrid figure'));
     var filters = document.querySelectorAll('.filter');
+    var currentFilter = 'all';
+
+    function applyFilter() {
+        figs.forEach(function (fig) {
+            var match = currentFilter === 'all' || fig.getAttribute('data-cat') === currentFilter;
+            fig.hidden = !match || fig.getAttribute('data-missing') === '1';
+        });
+    }
+    // A photo that is not uploaded yet is hidden instead of showing a broken icon
+    figs.forEach(function (fig) {
+        var im = fig.querySelector('img');
+        function missing() { fig.setAttribute('data-missing', '1'); applyFilter(); }
+        im.addEventListener('error', missing);
+        if (im.complete && im.naturalWidth === 0 && im.getAttribute('src')) missing();
+    });
     Array.prototype.forEach.call(filters, function (btn) {
         btn.addEventListener('click', function () {
             Array.prototype.forEach.call(filters, function (b) { b.classList.remove('active'); });
             btn.classList.add('active');
-            var f = btn.getAttribute('data-filter');
-            figs.forEach(function (fig) {
-                fig.hidden = !(f === 'all' || fig.getAttribute('data-cat') === f);
-            });
+            currentFilter = btn.getAttribute('data-filter');
+            applyFilter();
         });
     });
 
